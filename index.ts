@@ -155,7 +155,7 @@ export default class UserSessionsPlugin extends AdminForthPlugin {
       // opened from a notification, so it must work without signing in
       adminforth.config.customization.customPages.push({
         path: `/${REVOKE_PAGE_PATH}`,
-        component: { file: this.componentPath('RevokeSession.vue'), meta: { sidebarAndHeader: 'none' } },
+        component: { file: this.componentPath('RevokeSession.vue'), meta: { sidebarAndHeader: 'none', hideFromSearchEngines: true } },
       });
     }
   }
