@@ -904,7 +904,7 @@ describe('new login notifications', () => {
     activate({ onNewLogin: vi.fn(async () => {}) });
     expect(adminforth.config.customization.customPages).toEqual([{
       path: '/user-sessions/revoke',
-      component: { file: 'component:RevokeSession.vue', meta: { sidebarAndHeader: 'none' } },
+      component: { file: 'component:RevokeSession.vue', meta: { sidebarAndHeader: 'none', hideFromSearchEngines: true } },
     }]);
   });
 
