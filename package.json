@@ -5,6 +5,9 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
     "dist",
     "README.md",
@@ -34,15 +37,15 @@
   "author": "DevForth (https://devforth.io)",
   "license": "MIT",
   "dependencies": {
-    "zod": "^4.3.6"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "latest",
-    "adminforth": "^4.24.0",
-    "semantic-release": "^24.2.1",
+    "@types/node": "^22.20.7",
+    "adminforth": "^4.28.3",
+    "semantic-release": "^25.0.9",
     "semantic-release-slack-bot": "^4.0.2",
-    "typescript": "^5.7.3",
-    "vitest": "^3.2.4"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "adminforth": "^4.24.0"
