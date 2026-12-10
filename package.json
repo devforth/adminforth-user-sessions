@@ -1,6 +1,6 @@
 {
   "name": "@adminforth/user-sessions",
-  "version": "1.0.0",
+  "version": "0.0.0-semantic-release",
   "description": "AdminForth plugin which shows active sessions of admin user and allows to revoke them",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
