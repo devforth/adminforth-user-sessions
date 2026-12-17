@@ -613,6 +613,10 @@ export default class UserSessionsPlugin extends AdminForthPlugin {
     server.endpoint({
       method: 'POST',
       path: `${ENDPOINTS_PREFIX}/list`,
+      agent: {
+        onlyReadsData: true,
+        callsExternalServices: false,
+      },
       request_schema: listBodySchema,
       handler: async ({ adminUser, body }) => {
         const userPk = body.userPk ?? adminUser.pk;
@@ -632,6 +636,11 @@ export default class UserSessionsPlugin extends AdminForthPlugin {
     server.endpoint({
       method: 'POST',
       path: `${ENDPOINTS_PREFIX}/revoke`,
+      agent: {
+        requiresHumanApproval: true,
+        idempotent: true,
+        callsExternalServices: false,
+      },
       request_schema: revokeBodySchema,
       handler: async ({ adminUser, body, response }) => {
         const userPk = body.userPk ?? adminUser.pk;
@@ -647,6 +656,11 @@ export default class UserSessionsPlugin extends AdminForthPlugin {
     server.endpoint({
       method: 'POST',
       path: `${ENDPOINTS_PREFIX}/revoke-others`,
+      agent: {
+        requiresHumanApproval: true,
+        idempotent: true,
+        callsExternalServices: false,
+      },
       request_schema: listBodySchema,
       handler: async ({ adminUser, body, response }) => {
         const userPk = body.userPk ?? adminUser.pk;
