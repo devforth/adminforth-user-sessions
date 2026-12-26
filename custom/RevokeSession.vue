@@ -47,7 +47,7 @@
           :disabled="inProgress"
           @click="revoke"
         >
-          {{ $t('This wasn\'t me, sign out this device') }}
+          {{ $t("This wasn't me, sign out this device") }}
         </Button>
       </template>
     </DialogPanel>

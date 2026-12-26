@@ -17,5 +17,5 @@ const props = defineProps<{
   meta: { primaryKeyField: string };
 }>();
 
-const userPk = computed(() => String(props.record[props.meta.primaryKeyField]));
+const userPk = computed(() => String(props.record[props.meta.primaryKeyField]?.pk ?? props.record[props.meta.primaryKeyField]));
 </script>
