@@ -1,5 +1,5 @@
 <template>
-  <div class="af-revoke-session-page flex min-h-screen w-full items-center justify-center bg-lightHtml p-4 dark:bg-darkHtml">
+  <div class="af-revoke-session-page flex min-h-screen w-full items-center justify-center bg-page p-4">
     <Spinner v-if="state === 'loading'" class="w-8 h-8" />
 
     <DialogPanel
@@ -16,25 +16,25 @@
 
       <template v-if="state === 'active' && session">
         <dl class="af-revoke-session-details grid grid-cols-[88px_1fr] gap-x-4 gap-y-3 text-sm">
-          <dt class="text-[13px] leading-5 text-lightInputIconColor dark:text-darkInputIconColor">{{ $t('When') }}</dt>
-          <dd class="text-lightShowTableBodyText dark:text-darkShowTableBodyText">{{ formatDateTime(session.created_at) }}</dd>
+          <dt class="text-[13px] leading-5 text-text-muted">{{ $t('When') }}</dt>
+          <dd class="text-text">{{ formatDateTime(session.created_at) }}</dd>
 
-          <dt class="text-[13px] leading-5 text-lightInputIconColor dark:text-darkInputIconColor">{{ $t('Device') }}</dt>
-          <dd class="flex items-center gap-2 text-lightShowTableBodyText dark:text-darkShowTableBodyText">
-            <component :is="DEVICE_ICONS[session.device?.type ?? 'unknown']" class="w-4 h-4 shrink-0 text-lightInputIconColor dark:text-darkInputIconColor" />
+          <dt class="text-[13px] leading-5 text-text-muted">{{ $t('Device') }}</dt>
+          <dd class="flex items-center gap-2 text-text">
+            <component :is="DEVICE_ICONS[session.device?.type ?? 'unknown']" class="w-4 h-4 shrink-0 text-text-muted" />
             {{ deviceLabel(session.device) }}
           </dd>
 
-          <dt class="text-[13px] leading-5 text-lightInputIconColor dark:text-darkInputIconColor">{{ $t('IP address') }}</dt>
-          <dd class="text-lightShowTableBodyText dark:text-darkShowTableBodyText">{{ session.ip ?? $t('Unknown') }}</dd>
+          <dt class="text-[13px] leading-5 text-text-muted">{{ $t('IP address') }}</dt>
+          <dd class="text-text">{{ session.ip ?? $t('Unknown') }}</dd>
 
-          <dt class="text-[13px] leading-5 text-lightInputIconColor dark:text-darkInputIconColor">{{ $t('Location') }}</dt>
-          <dd class="flex items-center gap-2 text-lightShowTableBodyText dark:text-darkShowTableBodyText">
+          <dt class="text-[13px] leading-5 text-text-muted">{{ $t('Location') }}</dt>
+          <dd class="flex items-center gap-2 text-text">
             <CountryFlag v-if="session.country" :countryCode="session.country" />
             {{ session.country ? countryName(session.country) : $t('Unknown') }}
           </dd>
         </dl>
-        <p class="text-sm text-lightInputIconColor dark:text-darkInputIconColor">
+        <p class="text-sm text-text-muted">
           {{ $t('If this was you, you can close this page.') }}
         </p>
       </template>

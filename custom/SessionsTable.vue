@@ -22,12 +22,12 @@
     >
       <template #cell:device="{ item }">
         <div class="flex items-center gap-2">
-          <component :is="DEVICE_ICONS[item.device?.type ?? 'unknown']" class="w-4 h-4 shrink-0 text-lightInputIconColor dark:text-darkInputIconColor" />
+          <component :is="DEVICE_ICONS[item.device?.type ?? 'unknown']" class="w-4 h-4 shrink-0 text-text-muted" />
           <div>
-            <p :class="item.device ? 'font-medium' : 'text-lightInputPlaceholderText dark:text-darkInputPlaceholderText'">
+            <p :class="item.device ? 'font-medium' : 'text-text-faint'">
               {{ deviceLabel(item.device) }}
             </p>
-            <p v-if="item.isCurrent" class="mt-0.5 text-xs font-medium text-lightSuccess dark:text-darkSuccess">
+            <p v-if="item.isCurrent" class="mt-0.5 text-xs font-medium text-success">
               {{ $t('This device') }}
             </p>
           </div>
@@ -37,7 +37,7 @@
       <template #cell:country="{ item }">
         <div class="flex items-center gap-2">
           <CountryFlag v-if="item.country" :countryCode="item.country" />
-          <span :class="{ 'text-lightInputPlaceholderText dark:text-darkInputPlaceholderText': !item.country }">
+          <span :class="{ 'text-text-faint': !item.country }">
             {{ item.country || $t('Unknown') }}
           </span>
         </div>
@@ -45,13 +45,13 @@
 
       <template #cell:ip="{ item }">
         <Tooltip v-if="!ipsVisible">
-          <span class="af-user-sessions-ip-hidden flex items-center gap-1.5 text-lightInputPlaceholderText dark:text-darkInputPlaceholderText">
+          <span class="af-user-sessions-ip-hidden flex items-center gap-1.5 text-text-faint">
             <IconEyeOff class="w-4 h-4 shrink-0" />
             •••.•••.•••.•••
           </span>
           <template #tooltip>{{ $t('You are not allowed to see IP addresses') }}</template>
         </Tooltip>
-        <span v-else :class="{ 'text-lightInputPlaceholderText dark:text-darkInputPlaceholderText': !item.ip }">
+        <span v-else :class="{ 'text-text-faint': !item.ip }">
           {{ item.ip || $t('Unknown') }}
         </span>
       </template>
