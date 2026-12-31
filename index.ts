@@ -426,8 +426,13 @@ export default class UserSessionsPlugin extends AdminForthPlugin {
    * which were not reported as the device was known by then.
    */
   private async sessionsOfDevice({ pk, sessionId, deviceId }: RevokeTokenPayload): Promise<[string, UserSessionRecord][]> {
-    const sessions = await this.listOfUser<UserSessionRecord>(pk, this.collection);
-    return sessions.filter(([id, record]) => id === sessionId || record.device_id === deviceId);
+    const [reported, sessions] = await Promise.all([
+      // read by key, as it can be past the list limit
+      this.kv.get(userKey(pk, sessionId), this.collection),
+      this.listOfUser<UserSessionRecord>(pk, this.collection),
+    ]);
+    const others = sessions.filter(([id, record]) => id !== sessionId && record.device_id === deviceId);
+    return reported ? [[sessionId, JSON.parse(reported) as UserSessionRecord], ...others] : others;
   }
 
   /**
@@ -448,19 +453,22 @@ export default class UserSessionsPlugin extends AdminForthPlugin {
    * repeated until nothing revocable is listed; `done` is false when listings stopped bringing new sessions.
    * The adapter must fill a listing with active sessions: @adminforth/key-value-adapter-redis 2.0.5 or later.
    */
-  private async revokeByPrefix(prefix: string, isRevocable: (key: string) => boolean): Promise<{ revoked: number, done: boolean }> {
+  private async revokeByPrefix(prefix: string, isRevocable: (key: string, value: string) => boolean): Promise<{ revoked: number, done: boolean }> {
     const revoked = new Set<string>();
     let stalledRounds = 0;
+    let limit = REVOKE_BATCH_SIZE;
     while (stalledRounds < REVOKE_MAX_STALLED_ROUNDS) {
-      const rows = await this.kv.listByPrefix(prefix, REVOKE_BATCH_SIZE, this.collection);
-      const keys = rows.map((row) => Object.keys(row)[0]).filter(isRevocable);
-      if (!keys.length) {
+      const rows = await this.kv.listByPrefix(prefix, limit, this.collection);
+      const keys = rows.map((row) => Object.entries(row)[0]).filter(([key, value]) => isRevocable(key, value)).map(([key]) => key);
+      if (!keys.length && rows.length < limit) {
         return { revoked: revoked.size, done: true };
       }
       // a session written back by a request racing the revoke is listed again, but counted once
-      stalledRounds = keys.some((key) => !revoked.has(key)) ? 0 : stalledRounds + 1;
+      stalledRounds = keys.length && !keys.some((key) => !revoked.has(key)) ? stalledRounds + 1 : 0;
       await Promise.all(keys.map((key) => this.revokeSession(key)));
       keys.forEach((key) => revoked.add(key));
+      // kept keys (`u:v:` under `u:`, other devices) can fill a listing, so the next one reaches past them
+      limit = REVOKE_BATCH_SIZE + rows.length - keys.length;
     }
     return { revoked: revoked.size, done: false };
   }
@@ -717,14 +725,21 @@ export default class UserSessionsPlugin extends AdminForthPlugin {
           response.setStatus(400);
           return { error: INVALID_LINK_ERROR };
         }
-        const sessions = await this.sessionsOfDevice(token);
-        // the reported session is revoked even when it is not listed, e.g. past the list limit
-        const sessionIds = new Set([token.sessionId, ...sessions.map(([id]) => id)]);
-        await Promise.all([
-          ...[...sessionIds].map((id) => this.revokeSession(userKey(token.pk, id))),
+        const prefix = `${token.pk}:`;
+        const [{ revoked, done }] = await Promise.all([
+          this.revokeByPrefix(prefix, (key, value) => {
+            const id = key.slice(prefix.length);
+            return !id.includes(':') && (id === token.sessionId || (JSON.parse(value) as UserSessionRecord).device_id === token.deviceId);
+          }),
+          // the reported session is revoked even when the store does not list it
+          this.revokeSession(userKey(token.pk, token.sessionId)),
           // the device is not trusted anymore, so the next sign-in from it is reported again
           this.kv.delete(userKey(token.pk, token.deviceId), this.devicesCollection),
         ]);
+        if (!done) {
+          afLogger.error(`UserSessionsPlugin: revoked ${revoked} sessions of user ${token.pk} by a link, but the store still lists sessions which were revoked`);
+          return { ok: false, error: 'Not every session of the device was signed out, please try again' };
+        }
         await this.kv.set(userKey(token.pk, token.sessionId), '1', secondsLeft(token.exp), this.usedLinksCollection);
         return { ok: true };
       },

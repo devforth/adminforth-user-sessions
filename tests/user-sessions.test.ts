@@ -1075,6 +1075,24 @@ describe('new login notifications', () => {
       });
     });
 
+    it('shows and ends sessions of the reported browser which are past the list limit', async () => {
+      const other = JSON.stringify({ device_id: 'other', created_at: new Date().toISOString() });
+      for (let i = 0; i < 600; i++) {
+        await kv.set(`${USER.pk}:other-${i}`, other, 3600, 'adminforth-user-sessions');
+      }
+      const { endpoints, token, deviceId } = await reportedLogin('session-2');
+      await login('session-3', 3600, HEADERS, deviceId);
+
+      const shown = await endpoints['POST /plugin/user-sessions/session-by-token']({ body: { token }, response: responseStub() });
+      const result = await endpoints['POST /plugin/user-sessions/revoke-by-token']({ body: { token }, response: responseStub() });
+
+      expect(shown.session?.ip).toEqual('8.8.8.8');
+      expect(result).toEqual({ ok: true });
+      expect(await kv.get(`${USER.pk}:session-2`, 'adminforth-user-sessions')).toBeNull();
+      expect(await kv.get(`${USER.pk}:session-3`, 'adminforth-user-sessions')).toBeNull();
+      expect(await kv.get(`${USER.pk}:other-0`, 'adminforth-user-sessions')).not.toBeNull();
+    });
+
     it('tells that the reported session has already ended', async () => {
       const { endpoints, token } = await reportedLogin('session-2');
       await kv.delete(`${USER.pk}:session-2`, 'adminforth-user-sessions');
